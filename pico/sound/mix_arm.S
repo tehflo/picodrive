@@ -597,6 +597,28 @@ mix_reset:
     str     r1, [r2], #4
     bx      lr
 
+@ filter history for savestates, in the order of mix.c:
+@ left low pass, left DC, right low pass, right DC
+.global mix_get_filter @ int *y
+mix_get_filter:
+    ldr     r12, =filter
+    ldmib   r12, {r1-r3,r12}		@ left LP, left DC, right DC, right LP
+    str     r1, [r0]
+    str     r2, [r0, #4]
+    str     r12,[r0, #8]
+    str     r3, [r0, #12]
+    bx      lr
+
+.global mix_set_filter @ const int *y
+mix_set_filter:
+    ldr     r12, =filter
+    ldmia   r0, {r0-r3}			@ left LP, left DC, right LP, right DC
+    str     r0, [r12, #4]
+    str     r1, [r12, #8]
+    str     r3, [r12, #12]
+    str     r2, [r12, #16]
+    bx      lr
+
 .data
 filter:
     .ds     4				@ alpha_q8

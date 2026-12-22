@@ -139,6 +139,7 @@ typedef enum {
   CHUNK_FM_TIMERS,
   CHUNK_FMv3 = 60,
   CHUNK_IOPORTSv2,
+  CHUNK_SOUND,
   //
   CHUNK_DEFAULT_COUNT,
   CHUNK_CARTHW_ = CHUNK_CARTHW,  // 64 (defined in PicoInt)
@@ -296,6 +297,8 @@ static int state_save(void *file)
     }
   }
   CHECKED_WRITE(CHUNK_PSG, 28*4, sn76496_regs);
+  len = PsndPackState(buf2, CHUNK_LIMIT_W);
+  CHECKED_WRITE(CHUNK_SOUND, len, buf2);
 
   if (!(PicoIn.AHW & PAHW_PICO)) {
     z80_pack(buff_z80);
@@ -514,6 +517,11 @@ static int state_load(void *file)
       case CHUNK_VDP:     CHECKED_READ2((len_vdp = len), buff_vdp); break;
 
       case CHUNK_IOPORTS: CHECKED_READ_BUFF(PicoMem.ioports); break;
+      case CHUNK_SOUND:
+        CHECKED_READ(len, buf);
+        PsndUnpackState(buf, len);
+        break;
+
       case CHUNK_IOPORTSv2:
         CHECKED_READ(len, buf);
         io_ports_unpack(buf, len);
